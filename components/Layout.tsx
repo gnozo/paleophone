@@ -2,22 +2,13 @@ import React, { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import Galaxy from './Galaxy'
+import { COLONNES } from './tools'
 
 type LayoutProps = {
   children: React.ReactNode
   /** Densité galaxie augmentée pour l'accueil */
   dense?: boolean
 }
-
-/** Outils du menu déroulant. Pour en ajouter un : ici, et dans pages/outils/index.tsx (SUITE). */
-const TOOLS = [
-  { href: '/luciDStrata/', label: 'LucidStrata' },
-  { href: '/eidolon/', label: 'Eidolon' },
-  { href: '/diaclase/', label: 'Diaclase' },
-  { href: '/branche/', label: 'BRANCHE' },
-  { href: 'http://benjaminefrati.com/knap-knapp', label: 'Knap-Knapp ↗' },
-  { href: '/archeophone/', label: 'Archéophone' },
-]
 
 export default function Layout({ children, dense = false }: LayoutProps) {
   const { locale, pathname } = useRouter()
@@ -86,11 +77,19 @@ export default function Layout({ children, dense = false }: LayoutProps) {
             <Link href="/outils" className="nav-dropdown-item nav-dropdown-index">
               {fr ? 'Tous les outils' : 'All tools'}
             </Link>
-            {TOOLS.map(t => (
-              <a key={t.href} href={t.href} className="nav-dropdown-item">
-                {t.label}
-              </a>
-            ))}
+            <span className="nav-dropdown-cols">
+              {COLONNES.map(c => (
+                <span key={c.key} className="nav-dropdown-col">
+                  <span className="nav-dropdown-head">{fr ? c.fr : c.en}</span>
+                  {c.tools.filter(x => !x.avenir).map(x => (
+                    <a key={x.href} href={x.href} className="nav-dropdown-item"
+                      target={x.external ? '_blank' : undefined} rel={x.external ? 'noopener' : undefined}>
+                      {x.name}{x.external ? ' ↗' : ''}
+                    </a>
+                  ))}
+                </span>
+              ))}
+            </span>
           </span>
         </span>
 
@@ -174,6 +173,25 @@ export default function Layout({ children, dense = false }: LayoutProps) {
           transform: translateY(0);
         }
 
+        .nav-dropdown-cols {
+          display: flex;
+          gap: 4px;
+        }
+        .nav-dropdown-col {
+          display: flex;
+          flex-direction: column;
+          min-width: 170px;
+        }
+        .nav-dropdown-col + .nav-dropdown-col {
+          border-left: 1px dashed var(--border);
+        }
+        .nav-dropdown-head {
+          padding: 6px 16px 4px;
+          font-family: 'Instrument Serif', serif;
+          font-style: italic;
+          font-size: 12px;
+          color: var(--hot);
+        }
         .nav-dropdown-item {
           display: block;
           padding: 8px 16px;
@@ -225,6 +243,16 @@ export default function Layout({ children, dense = false }: LayoutProps) {
           }
           .nav-dropdown-item {
             padding: 4px 8px;
+          }
+          .nav-dropdown-cols {
+            flex-direction: column;
+          }
+          .nav-dropdown-col + .nav-dropdown-col {
+            border-left: none;
+            margin-top: 6px;
+          }
+          .nav-dropdown-head {
+            padding: 4px 8px 2px;
           }
         }
       `}</style>

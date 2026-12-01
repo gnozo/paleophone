@@ -1,60 +1,7 @@
 import Layout from '../../components/Layout'
 import { useRouter } from 'next/router'
 import { useMemo, useState } from 'react'
-
-export type Medium = 'visuel' | 'sonore' | 'ludique' | 'scientifique'
-
-export type Tool = {
-  name: string
-  href: string
-  color: string
-  external?: boolean
-  /** première publication, AAAA-MM */
-  date: string
-  mediums: Medium[]
-  fr: string
-  en: string
-  avenir?: boolean
-}
-
-const MEDIUMS: { key: Medium; fr: string; en: string }[] = [
-  { key: 'visuel', fr: 'visuel', en: 'visual' },
-  { key: 'sonore', fr: 'sonore', en: 'sound' },
-  { key: 'ludique', fr: 'ludique', en: 'play' },
-  { key: 'scientifique', fr: 'scientifique', en: 'science' },
-]
-
-/** Suite Paléophone : pages web autonomes, sans serveur. */
-export const SUITE: Tool[] = [
-  { name: 'LucidStrata', href: '/luciDStrata/', color: 'var(--cyan)', date: '2026-03', mediums: ['visuel', 'scientifique'],
-    fr: 'Décorrélation des couleurs d\'une image, d\'une vidéo ou d\'une caméra, jouée dans le temps.',
-    en: 'Colour decorrelation of an image, a video or a camera feed, played over time.' },
-  { name: 'Eidolon', href: '/eidolon/', color: 'var(--gold)', date: '2026-03', mediums: ['visuel', 'scientifique'],
-    fr: 'Visionneuse de relevés 3D sous lumière rasante, enchaînement de modèles.',
-    en: '3D survey viewer under raking light, model sequencing.' },
-  { name: 'Diaclase', href: '/diaclase/', color: 'var(--hot)', date: '2026-03', mediums: ['ludique', 'scientifique'],
-    fr: 'Enregistrement et analyse du rythme des commandes d\'une manette de jeu.',
-    en: 'Recording and rhythm analysis of gamepad inputs.' },
-  { name: 'BRANCHE', href: '/branche/', color: 'var(--lime)', date: '2026-10', mediums: ['scientifique'],
-    fr: 'Parcimonie, consensus et bootstrap sur une matrice de caractères, dans le navigateur.',
-    en: 'Parsimony, consensus and bootstrap on a character matrix, in the browser.' },
-  { name: 'Knap-Knapp', href: 'http://benjaminefrati.com/knap-knapp', color: 'var(--orange)', external: true, date: '2026-09', mediums: ['ludique', 'sonore', 'scientifique'],
-    fr: 'Simulateur de taille de la pierre.',
-    en: 'Flint-knapping simulator.' },
-]
-
-/** Hors suite. */
-export const AUTRES: Tool[] = [
-  { name: 'Data Farming Simulator', href: '/datafarmingsimulator/', color: 'var(--violet)', date: '2026-07', mediums: ['ludique'],
-    fr: 'Archival intelligence.',
-    en: 'Archival intelligence.' },
-  { name: 'Archéophone', href: '/archeophone/', color: 'var(--cyan)', date: '2026-11', mediums: ['sonore', 'visuel'],
-    fr: 'Instrument à dessiner : un geste sur une cible devient une boucle ; chaque son est un taxon dont on suit la lignée.',
-    en: 'A drawing instrument: a gesture on a target becomes a loop; every sound is a taxon whose lineage you follow.' },
-  { name: 'Paléo-Astro-Phone', href: '/outils/', color: 'var(--gold)', date: '2026-12', mediums: ['visuel', 'sonore'], avenir: true,
-    fr: 'Le ciel d\'une grotte à une date donnée, vu depuis le sol, avec ses lectures selon les cultures ; chaque constellation joue sa mélodie.',
-    en: 'The sky above a cave at a given date, seen from the ground, read across cultures; every constellation plays its melody.' },
-]
+import { COLONNES, MEDIUMS, type Medium, type Tool } from '../../components/tools'
 
 function Row({ t, fr }: { t: Tool; fr: boolean }) {
   return (
@@ -75,7 +22,7 @@ function Row({ t, fr }: { t: Tool; fr: boolean }) {
 
 function Column({ title, tools, fr }: { title: string; tools: Tool[]; fr: boolean }) {
   return (
-    <div style={{ flex: '1 1 280px', minWidth: 0 }}>
+    <div style={{ flex: '1 1 240px', minWidth: 0 }}>
       <p className="small-label" style={{ color: 'var(--violet)', marginBottom: '4px' }}>{title}</p>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         {tools.length ? tools.map(t => <Row key={t.name} t={t} fr={fr} />)
@@ -96,8 +43,7 @@ export default function Outils() {
     const out = list.filter(t => (!medium || t.mediums.includes(medium)) && (avenir || !t.avenir))
     return out.sort((a, b) => order === 'date' ? b.date.localeCompare(a.date) : a.name.localeCompare(b.name))
   }
-  const suite = useMemo(() => filtre(SUITE), [medium, order, avenir])
-  const autres = useMemo(() => filtre(AUTRES), [medium, order, avenir])
+  const colonnes = useMemo(() => COLONNES.map(c => ({ ...c, list: filtre(c.tools) })), [medium, order, avenir])
 
   const chip = (active: boolean, label: string, onClick: () => void) => (
     <button key={label} onClick={onClick} style={{
@@ -123,8 +69,7 @@ export default function Outils() {
         {chip(avenir, fr ? 'à paraître' : 'forthcoming', () => setAvenir(!avenir))}
       </div>
       <div style={{ display: 'flex', gap: '40px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <Column title={fr ? 'Suite Paléophone' : 'Paléophone suite'} tools={suite} fr={fr} />
-        <Column title={fr ? 'Hors suite' : 'Outside the suite'} tools={autres} fr={fr} />
+        {colonnes.map(c => <Column key={c.key} title={fr ? c.fr : c.en} tools={c.list} fr={fr} />)}
       </div>
       <p className="mono-dim" style={{ marginTop: '40px' }}>
         <a href="https://github.com/gnozo/paleophone" target="_blank" rel="noopener">GitHub</a> · GPL-3.0
