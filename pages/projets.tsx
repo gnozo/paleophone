@@ -1,13 +1,8 @@
 import Layout from '../components/Layout'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
+import { PROJECTS as projects } from '../components/catalogue'
 
-const projects = [
-  { name: 'Waham El Masir', slug: 'waham-el-masir', color: 'var(--gold)', fr: 'Benjamin Efrati · sortie prévue décembre 2026', en: 'Benjamin Efrati · expected December 2026' },
-  { name: 'Cheikh Efrita', slug: 'cheikh-efrita', color: 'var(--hot)', fr: 'Benjamin Efrati · 2024 · Label Monograph', en: 'Benjamin Efrati · 2024 · Label Monograph' },
-  { name: 'Iphigénie', slug: 'iphigenie', color: 'var(--lime)', fr: 'Benjamin Efrati · 2024 · Paléophone', en: 'Benjamin Efrati · 2024 · Paléophone' },
-  { name: 'Cool Soussa', slug: 'cool-soussa', color: 'var(--cyan)', fr: 'Paléophone', en: 'Paléophone' },
-]
 
 export default function Projets() {
   const { locale } = useRouter()

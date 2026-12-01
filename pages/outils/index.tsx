@@ -20,9 +20,9 @@ function Row({ t, fr }: { t: Tool; fr: boolean }) {
   )
 }
 
-function Column({ title, tools, fr }: { title: string; tools: Tool[]; fr: boolean }) {
+function Column({ id, title, tools, fr }: { id: string; title: string; tools: Tool[]; fr: boolean }) {
   return (
-    <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+    <div id={id} style={{ flex: '1 1 240px', minWidth: 0, scrollMarginTop: '24px' }}>
       <p className="small-label" style={{ color: 'var(--violet)', marginBottom: '4px' }}>{title}</p>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         {tools.length ? tools.map(t => <Row key={t.name} t={t} fr={fr} />)
@@ -69,7 +69,7 @@ export default function Outils() {
         {chip(avenir, fr ? 'à paraître' : 'forthcoming', () => setAvenir(!avenir))}
       </div>
       <div style={{ display: 'flex', gap: '40px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        {colonnes.map(c => <Column key={c.key} title={fr ? c.fr : c.en} tools={c.list} fr={fr} />)}
+        {colonnes.map(c => <Column key={c.key} id={c.key} title={fr ? c.fr : c.en} tools={c.list} fr={fr} />)}
       </div>
       <p className="mono-dim" style={{ marginTop: '40px' }}>
         <a href="https://github.com/gnozo/paleophone" target="_blank" rel="noopener">GitHub</a> · GPL-3.0

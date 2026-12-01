@@ -8,6 +8,7 @@ export default function Infos() {
 
   const items = [
     { slug: 'apropos',     fr: 'À propos',     en: 'About' },
+    { slug: 'avertissement', href: '/manifeste', fr: 'Avertissement', en: 'Disclaimer' },
     { slug: 'association', fr: 'Association',  en: 'Association' },
     { slug: 'contact',     fr: 'Contact',      en: 'Contact' },
     { slug: 'archive',     fr: 'Archive',      en: 'Archive' },
@@ -25,7 +26,7 @@ export default function Infos() {
       }}>
         {items.map(item => (
           <div key={item.slug}>
-            <Link href={`/infos/${item.slug}`} style={{
+            <Link href={(item as { href?: string }).href || `/infos/${item.slug}`} style={{
               fontFamily: "'Unbounded', sans-serif",
               fontSize: '16px',
               fontWeight: 600,

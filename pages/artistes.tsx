@@ -1,11 +1,8 @@
 import Layout from '../components/Layout'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
+import { ARTISTS as featured } from '../components/catalogue'
 
-const featured = [
-  { name: 'Benjamin Efrati', slug: 'benjamin-efrati', role: 'Composer · Filmmaker · Researcher' },
-  { name: 'Bilel Alaïa', slug: 'bilel-alaia', role: 'Music Producer · Photographer · Sousse' },
-]
 
 const archive = [
   'Asher Mizrahi', 'Bnat Chemama', 'Cheikh El Afrit',

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import Galaxy from './Galaxy'
 import { COLONNES } from './tools'
+import { PROJECTS, ARTISTS } from './catalogue'
 
 type LayoutProps = {
   children: React.ReactNode
@@ -10,30 +11,51 @@ type LayoutProps = {
   dense?: boolean
 }
 
+type MenuItem = { label: string; href: string; external?: boolean }
+type MenuColumn = { title?: string; href?: string; items: MenuItem[] }
+
+/** Entrée de navigation à menu déroulant. Sur un appareil sans survol, le premier toucher ouvre, le second navigue. */
+function NavMenu({ label, href, index, columns }: { label: string; href: string; index: string; columns: MenuColumn[] }) {
+  const { pathname } = useRouter()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const out = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('mousedown', out)
+    return () => document.removeEventListener('mousedown', out)
+  }, [open])
+  useEffect(() => { setOpen(false) }, [pathname])
+  return (
+    <span ref={ref} className="nav-dropdown" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <Link href={href} className="nav-dropdown-trigger" onClick={(e) => {
+        if (typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches && !open) { e.preventDefault(); setOpen(true) }
+      }}>
+        {label} <span className="nav-dropdown-arrow">▾</span>
+      </Link>
+      <span className={`nav-dropdown-menu${open ? ' open' : ''}`}>
+        <Link href={href} className="nav-dropdown-item nav-dropdown-index">{index}</Link>
+        <span className="nav-dropdown-cols">
+          {columns.map((c, k) => (
+            <span key={k} className="nav-dropdown-col">
+              {c.title && (c.href ? <Link href={c.href} className="nav-dropdown-head">{c.title}</Link> : <span className="nav-dropdown-head">{c.title}</span>)}
+              {c.items.map(x => (
+                <a key={x.href} href={x.href} className="nav-dropdown-item"
+                  target={x.external ? '_blank' : undefined} rel={x.external ? 'noopener' : undefined}>
+                  {x.label}{x.external ? ' ↗' : ''}
+                </a>
+              ))}
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
+  )
+}
+
 export default function Layout({ children, dense = false }: LayoutProps) {
   const { locale, pathname } = useRouter()
   const fr = locale === 'fr'
-
-  // Dropdown state — utile pour le comportement tap sur mobile
-  const [dropOpen, setDropOpen] = useState(false)
-  const dropRef = useRef<HTMLSpanElement>(null)
-
-  // Ferme le dropdown au clic extérieur
-  useEffect(() => {
-    if (!dropOpen) return
-    const onClickOutside = (e: MouseEvent) => {
-      if (dropRef.current && !dropRef.current.contains(e.target as Node)) {
-        setDropOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [dropOpen])
-
-  // Ferme le dropdown lors d'une navigation
-  useEffect(() => {
-    setDropOpen(false)
-  }, [pathname])
 
   return (
     <>
@@ -45,54 +67,16 @@ export default function Layout({ children, dense = false }: LayoutProps) {
 
       <nav>
         <Link href="/">Paléophone</Link>
-        <Link href="/manifeste">{fr ? 'Avertissement' : 'Disclaimer'}</Link>
         <Link href="/collections">Collections</Link>
-        <Link href="/artistes">Artistes</Link>
-        <Link href="/projets">Projets</Link>
-
-        <span
-          ref={dropRef}
-          className="nav-dropdown"
-          onMouseEnter={() => setDropOpen(true)}
-          onMouseLeave={() => setDropOpen(false)}
-        >
-          <Link
-            href="/outils"
-            className="nav-dropdown-trigger"
-            onClick={(e) => {
-              // Sur mobile (pas de hover), premier tap = ouvre le menu, second tap = navigue
-              // On détecte via matchMedia que le device ne supporte pas hover
-              if (typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches) {
-                if (!dropOpen) {
-                  e.preventDefault()
-                  setDropOpen(true)
-                }
-              }
-            }}
-          >
-            Instruments <span className="nav-dropdown-arrow">▾</span>
-          </Link>
-
-          <span className={`nav-dropdown-menu${dropOpen ? ' open' : ''}`}>
-            <Link href="/outils" className="nav-dropdown-item nav-dropdown-index">
-              {fr ? 'Tout voir' : 'See all'}
-            </Link>
-            <span className="nav-dropdown-cols">
-              {COLONNES.map(c => (
-                <span key={c.key} className="nav-dropdown-col">
-                  <span className="nav-dropdown-head">{fr ? c.fr : c.en}</span>
-                  {c.tools.filter(x => !x.avenir).map(x => (
-                    <a key={x.href} href={x.href} className="nav-dropdown-item"
-                      target={x.external ? '_blank' : undefined} rel={x.external ? 'noopener' : undefined}>
-                      {x.name}{x.external ? ' ↗' : ''}
-                    </a>
-                  ))}
-                </span>
-              ))}
-            </span>
-          </span>
-        </span>
-
+        <NavMenu label={fr ? 'Projets' : 'Projects'} href="/projets" index={fr ? 'Tout voir' : 'See all'} columns={[
+          { title: 'Publications', href: '/projets', items: PROJECTS.map(p => ({ label: p.name, href: `/projets/${p.slug}/` })) },
+          { title: fr ? 'Artistes' : 'Artists', href: '/artistes', items: ARTISTS.map(a => ({ label: a.name, href: `/artistes/${a.slug}/` })) },
+        ]} />
+        {COLONNES.map(c => (
+          <NavMenu key={c.key} label={fr ? c.fr : c.en} href={`/outils/#${c.key}`} index={fr ? 'Tout voir' : 'See all'} columns={[
+            { items: c.tools.filter(x => !x.avenir).map(x => ({ label: x.name, href: x.href, external: x.external })) },
+          ]} />
+        ))}
         <Link href="/infos">Infos</Link>
 
         <span className="locale-switch">
@@ -112,7 +96,7 @@ export default function Layout({ children, dense = false }: LayoutProps) {
       </footer>
 
       <style jsx global>{`
-        /* Dropdown "Outils" */
+        /* Menus déroulants (Projets, Outils, Instruments, Poèmes) */
         .nav-dropdown {
           position: relative;
           margin-right: 20px;
@@ -186,11 +170,19 @@ export default function Layout({ children, dense = false }: LayoutProps) {
           border-left: 1px dashed var(--border);
         }
         .nav-dropdown-head {
+          display: block;
+          margin: 0 !important;
           padding: 6px 16px 4px;
-          font-family: 'Instrument Serif', serif;
+          font-family: 'Instrument Serif', serif !important;
           font-style: italic;
-          font-size: 12px;
-          color: var(--hot);
+          font-size: 12px !important;
+          letter-spacing: 0 !important;
+          text-transform: none !important;
+          color: var(--hot) !important;
+          border-bottom: none !important;
+        }
+        a.nav-dropdown-head:hover {
+          color: var(--cyan) !important;
         }
         .nav-dropdown-item {
           display: block;
