@@ -2,7 +2,7 @@
 
 Le ciel à l'œil nu au-dessus d'une grotte, à une date donnée, vu depuis le sol, avec ses lectures selon les cultures ; chaque constellation joue sa mélodie.
 
-Première publication du code : 1er décembre 2026 (version 3.3), sur le dépôt de paleophone.fr. Instrument à paraître sur la page Instruments.
+Première publication : 2 décembre 2026 (version 3.3), sur paleophone.fr, colonne Instruments.
 
 Ouvrir `index.html` dans un navigateur. Aucune ressource en ligne.
 

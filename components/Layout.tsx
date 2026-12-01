@@ -75,7 +75,7 @@ export default function Layout({ children, dense = false }: LayoutProps) {
 
           <span className={`nav-dropdown-menu${dropOpen ? ' open' : ''}`}>
             <Link href="/outils" className="nav-dropdown-item nav-dropdown-index">
-              {fr ? 'Tous les outils' : 'All tools'}
+              {fr ? 'Tout voir' : 'See all'}
             </Link>
             <span className="nav-dropdown-cols">
               {COLONNES.map(c => (
