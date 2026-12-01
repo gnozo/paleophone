@@ -41,9 +41,6 @@ export const SUITE: Tool[] = [
   { name: 'Knap-Knapp', href: 'http://benjaminefrati.com/knap-knapp', color: 'var(--orange)', external: true, date: '2026-09', mediums: ['ludique', 'sonore', 'scientifique'],
     fr: 'Simulateur de taille de la pierre.',
     en: 'Flint-knapping simulator.' },
-  { name: 'Paléo-Astro-Phone', href: '/outils/', color: 'var(--gold)', date: '2026-11', mediums: ['visuel', 'scientifique'], avenir: true,
-    fr: 'Le ciel d\'une grotte à une date donnée, depuis le sol, avec ses noms d\'étoiles selon les cultures.',
-    en: 'The sky above a cave at a given date, seen from the ground, with star names across cultures.' },
 ]
 
 /** Hors suite. */
@@ -54,6 +51,9 @@ export const AUTRES: Tool[] = [
   { name: 'Archéophone', href: '/archeophone/', color: 'var(--cyan)', date: '2026-11', mediums: ['sonore', 'visuel'],
     fr: 'Instrument à dessiner : un geste sur une cible devient une boucle ; chaque son est un taxon dont on suit la lignée.',
     en: 'A drawing instrument: a gesture on a target becomes a loop; every sound is a taxon whose lineage you follow.' },
+  { name: 'Paléo-Astro-Phone', href: '/outils/', color: 'var(--gold)', date: '2026-12', mediums: ['visuel', 'sonore'], avenir: true,
+    fr: 'Le ciel d\'une grotte à une date donnée, vu depuis le sol, avec ses lectures selon les cultures ; chaque constellation joue sa mélodie.',
+    en: 'The sky above a cave at a given date, seen from the ground, read across cultures; every constellation plays its melody.' },
 ]
 
 function Row({ t, fr }: { t: Tool; fr: boolean }) {

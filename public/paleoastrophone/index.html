@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paléo-Astro-Phone · prototype v3.3</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/data.v2a.js"></script>
+<script defer src="assets/data.v2b.js"></script>
+<script defer src="dist/viewer.js"></script>
+</head>
+<body data-drawer="closed" data-drawing="false" data-retro="false" data-observer="false" data-pad="off">
+<header class="bar">
+  <div class="brand"><span class="wordmark">PALÉO‑ASTRO‑PHONE</span><span class="sub">prototype v3.3 · ciel comparatif · orchestre</span></div>
+  <div class="barMid">
+    <label class="sr" for="scene">Scène</label>
+    <select id="scene" class="sceneSelect" aria-label="Scène (époque de calcul)"></select>
+    <label class="sr" for="site">Lieu</label>
+    <select id="site" class="siteSelect" aria-label="Lieu d’observation (sphère ou depuis le sol)"></select>
+    <label class="sr" for="culture">Lectures</label>
+    <select id="culture" class="cultureSelect" aria-label="Lectures culturelles (noms des astres)"></select>
+    <div class="switch" role="group" aria-label="Rendu"><button id="schema" type="button" aria-pressed="false">Schéma</button><button id="photo" type="button" aria-pressed="true">Réaliste</button></div>
+  </div>
+  <div class="barRight">
+    <button id="newBadge" type="button" class="newBadge" aria-haspopup="dialog" aria-controls="about">NEW?</button>
+    <button id="drawerToggle" type="button" class="drawerToggle" aria-expanded="false" aria-controls="drawer">Calques</button>
+    <a class="plogo" href="https://paleophone.fr" aria-label="Paléophone" title="Paléophone"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><defs><pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.1" height="3" fill="currentColor"/></pattern></defs><rect x="1.5" y="1.5" width="37" height="37" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5" y="5" width="30" height="30" fill="url(#hatch)" opacity=".55"/><text x="20" y="29" text-anchor="middle" font-family="Baskerville, 'Libre Baskerville', 'Times New Roman', serif" font-size="26" fill="#000" stroke="#000" stroke-width="4" paint-order="stroke">P</text><text x="20" y="29" text-anchor="middle" font-family="Baskerville, 'Libre Baskerville', 'Times New Roman', serif" font-size="26" fill="currentColor">P</text></svg></a>
+  </div>
+</header>
+
+<main>
+  <section class="sky" id="sky" aria-label="Vue interactive de la sphère céleste">
+    <canvas id="trails" class="overlay trails" aria-hidden="true"></canvas>
+    <svg id="overlay" class="overlay" aria-hidden="true"></svg>
+    <div class="figCaption"><span id="figCaption">Fig. — Ciel contemporain</span></div>
+    <div id="cross" aria-hidden="true"></div>
+    <div id="loupe" class="loupe" data-open="false" data-pinned="false">
+      <div class="lens"><canvas width="25" height="25"></canvas><i></i></div>
+      <div class="loupeFoot"><span id="loupeName"></span><button type="button" id="closeLoupe" aria-label="Fermer la loupe">×</button></div>
+    </div>
+    <div id="editor" class="editor" hidden>
+      <div class="editorHead"><span class="eyebrow">TRACÉ EN COURS</span><input id="editorName" type="text" maxlength="60" aria-label="Nom du tracé"></div>
+      <p id="editorStep" class="editorStep" role="status"></p>
+      <div class="editorSound"><button id="edSound" type="button" aria-pressed="false" title="Cette constellation est un instrument : chaque étoile ajoutée sonne">♪ son : off</button><select id="edFamily" aria-label="Matière sonore"></select><select id="edScale" aria-label="Gamme"></select><button id="edMore" type="button" title="Ouvrir l’éditeur de son complet dans le panneau Calques">éditeur…</button></div>
+      <div class="editorButtons"><button id="newChain" type="button">Nouvelle ligne</button><button id="undo" type="button">Annuler l’arête</button><button id="finish" type="button" class="primary">Terminer</button></div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div id="timeBar" class="timeBar" hidden>
+      <div class="tbRow">
+        <button id="rewind" type="button" class="dir" aria-pressed="false" title="Remonter le temps — pavé 4">◀◀</button>
+        <button id="play" type="button" class="play" aria-pressed="false" title="Lecture / pause — pavé 1 / 2, Espace">▶</button>
+        <button id="forward" type="button" class="dir" aria-pressed="true" title="Avancer dans le temps — pavé 5">▶▶</button>
+        <span class="speedBox"><button id="slower" type="button" title="Moins vite — pavé 8">−</button><output id="speedLabel" aria-label="Vitesse du temps"></output><button id="faster" type="button" title="Plus vite — pavé 7">+</button></span>
+        <span id="dayGauge" class="dayGauge" title="Hauteur du Soleil : jour, crépuscules, nuit noire"><span class="glyph" aria-hidden="true">☾</span><span class="gTrack"><i></i></span><span class="gText"></span></span>
+      </div>
+      <div class="tbRow rateRow">
+        <span class="tiny muted">◀ passé</span>
+        <input type="range" id="rate" min="-100" max="100" step="0.5" value="40" aria-label="Vitesse et sens du temps (glisser : centre = arrêt, droite = futur, gauche = passé)">
+        <span class="tiny muted">futur ▶</span>
+      </div>
+      <div class="tbRow">
+        <label class="sr" for="trackSel">Suivre une formation</label>
+        <select id="trackSel" class="trackSelect" aria-label="Suivre une formation (pose longue)"></select>
+        <button id="trackClear" type="button" class="night" title="Effacer les traces (garder les suivis)">effacer</button>
+        <button id="trackStop" type="button" class="night" title="Arrêter tous les suivis">✕ suivis</button>
+        <button id="projBtn" type="button" class="night" title="Projection : panorama (horizon droit) ou fish-eye (stéréographique)">panorama</button>
+        <button id="dayBtn" type="button" class="night" aria-pressed="false" title="Afficher la lumière du jour (sinon : toujours la nuit, la jauge indique jour / nuit)">jour : off</button>
+        <button id="prevNight" type="button" class="night" title="Nuit précédente, même heure — touche P">nuit −</button>
+        <button id="nextNight" type="button" class="night" title="Nuit suivante, même heure — touche N">nuit +</button>
+        <button id="padToggle" type="button" class="night" aria-pressed="false" title="Afficher le pavé directionnel à l’écran">pad</button>
+      </div>
+      <span id="clock" class="clock" aria-live="off"></span>
+    </div>
+    <div id="pad" class="pad" hidden aria-label="Regarder autour de soi" role="group">
+      <button type="button" data-pad="up" aria-label="Lever les yeux">▲</button>
+      <button type="button" data-pad="left" aria-label="Tourner à gauche">◀</button>
+      <button type="button" data-pad="zenith" aria-label="Regarder au zénith">Z</button>
+      <button type="button" data-pad="right" aria-label="Tourner à droite">▶</button>
+      <button type="button" data-pad="down" aria-label="Baisser les yeux">▼</button>
+    </div>
+    <div class="hud">
+      <div class="hudLeft">
+        <label class="sr" for="target">Pointer le ciel</label>
+        <select id="target" aria-label="Pointer le ciel">
+          <option value="" selected disabled>Pointer…</option>
+          <option value="266.4051,-28.9362,73">Centre galactique</option>
+          <option value="84,0,52">Orion</option>
+          <option value="183,57,48">Grande Ourse</option>
+          <option value="14,60,36">Cassiopée</option>
+          <option value="310,43,56">Cygne</option>
+          <option value="252,-32,44">Scorpion</option>
+          <option value="56.75,24.12,20">Pléiades</option>
+          <option value="186,-62,42">Croix du Sud</option>
+          <option value="101.287,-16.716,44">Sirius</option>
+          <option value="213.915,19.182,44">Arcturus</option>
+          <option value="219.9,-60.8,44">α Centauri</option>
+          <option value="279.23,38.78,44">Véga</option>
+          <option value="37.95,89.26,40">Polaris</option>
+        </select>
+        <button id="trace" type="button" class="traceBtn" aria-pressed="false">Tracer</button>
+        <button id="soundBtn" type="button" class="traceBtn soundMaster" aria-pressed="false" title="Orchestre : son des formations (moteur Archéophone)">♪ Son</button>
+      </div>
+      <p id="status" class="status" role="status">Touchez ou cliquez un point lumineux pour l’identifier.</p>
+      <div class="hudRight">
+        <span id="position" class="position">J2000</span>
+        <div class="zoom" role="group" aria-label="Zoom"><button id="less" type="button" aria-label="Dézoomer">−</button><output id="field" aria-label="Champ">73°</output><button id="more" type="button" aria-label="Zoomer">+</button></div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="drawer" class="drawer" aria-label="Calques et réglages">
+    <div class="drawerHead"><h2>Calques</h2><span id="layerCount" class="count">0 / 0</span><button id="drawerClose" type="button" class="drawerClose" aria-label="Fermer le panneau">×</button></div>
+
+
+
+
+    <section class="group" id="bands">
+      <div class="groupTitle"><h3>Étoiles</h3><small id="count"></small></div>
+      <label class="check"><input type="checkbox" id="allStars" checked><span>Afficher les étoiles</span></label>
+      <label class="check"><input type="checkbox" data-band="0" checked><span class="dot d0"></span><span>Repères<small></small></span></label>
+      <label class="check"><input type="checkbox" data-band="1" checked><span class="dot d1"></span><span>Principales<small></small></span></label>
+      <label class="check"><input type="checkbox" data-band="2" checked><span class="dot d2"></span><span>Faibles<small></small></span></label>
+      <label class="check"><input type="checkbox" data-band="3"><span class="dot d3"></span><span>Extension<small></small></span></label>
+      <div id="planetsRow"><label class="check"><input type="checkbox" id="planets"><span>Planètes (géocentriques, à l’ouverture)</span></label><small id="epoch" class="muted"></small></div>
+    </section>
+    <section class="group">
+      <div class="groupTitle"><h3>Tracés</h3><button id="newTrace" type="button" class="small" aria-pressed="false">Tracer</button></div>
+      <ul id="userList" class="layerList"></ul>
+      <p id="userEmpty" class="muted">Aucun tracé. « Tracer », puis deux étoiles.</p>
+      <div class="rowButtons"><button id="exportPaleo" type="button" class="small">Exporter .paleo</button><label class="small fileBtn">Importer<input id="importFile" type="file" accept=".paleo,application/json"></label></div>
+      <p class="muted tiny">Les calques sont conservés dans ce navigateur (session locale) et dans l’export.</p>
+    </section>
+    <section class="group" id="orchestraGroup">
+      <div class="groupTitle"><h3>Orchestre</h3><small id="orchCount">moteur Archéophone · son coupé</small></div>
+      <div class="rowButtons"><button id="soundBtn2" type="button" class="small" aria-pressed="false">♪ Son : off</button><button id="soundAllOff" type="button" class="small" title="Couper le son de toutes les formations (les réglages sont conservés)">Tout couper</button><button id="soundAllOn" type="button" class="small" title="Rendre la voix à toutes les formations affichées">Tout rallumer</button></div>
+      <label class="check"><input type="checkbox" id="orchFollow" checked><span>Toutes les figures affichées sonnent ensemble</span></label>
+      <label class="range" for="orchReading">Lecture du dessin</label>
+      <select id="orchReading" aria-label="Lecture du dessin"></select>
+      <label class="range" for="orchScale">Gamme commune</label>
+      <select id="orchScale" aria-label="Gamme commune"></select>
+      <label class="range" for="orchRoot">Fondamentale <output id="orchRootValue"></output></label>
+      <input type="range" id="orchRoot" min="33" max="72" value="50" step="1">
+      <label class="range" for="orchTempo">Tempo du cycle <output id="orchTempoValue"></output></label>
+      <input type="range" id="orchTempo" min="20" max="200" value="72" step="1">
+      <label class="range" for="orchVolume">Volume général <output id="orchVolumeValue"></output></label>
+      <input type="range" id="orchVolume" min="0" max="100" value="65" step="1">
+      <p class="muted tiny">Chaque figure a sa mélodie, calculée par le séquenceur d’Archéophone à partir de son dessin : même figure, même mélodie (pour une lecture, une gamme et une fondamentale données). Un tracé personnel crée la sienne, jouée une fois à « Terminer ». Les figures affichées jouent ensemble sur la même horloge, chacune avec son cycle, son registre et son timbre ; le point lumineux qui parcourt une figure montre où en est sa mélodie. ♪ coupe ou rend la voix d’une figure, ✎ ouvre son éditeur. Le ciel module : muet sous l’horizon, plein volume quand on regarde la figure, 30 % dos tourné.</p>
+    </section>
+    <section class="group" id="formations">
+      <div class="groupTitle"><h3>Figures</h3><small>tracés éditoriaux · <span data-retro-only>projection rétrospective</span></small></div>
+      <div id="collToggles" class="collToggles" role="group" aria-label="Afficher ou masquer toute une collection"></div>
+      <select id="figCollection" class="collSelect" aria-label="Collection"><option value="all">Toutes les collections</option><option value="actuel">Actuel · tracés éditoriaux</option><option value="mesopotamie">Mésopotamie · MUL.APIN</option></select>
+      <input id="figSearch" type="search" placeholder="Chercher une figure…" aria-label="Chercher une figure">
+      <ul id="figList" class="layerList"></ul>
+    </section>
+    <section class="group" id="diffuse">
+      <div class="groupTitle"><h3>Fond diffus</h3><small>carte synthétique NASA SVS</small></div>
+      <label class="check"><input type="checkbox" id="milky" checked><span>Voie lactée (fond synthétique, filtré)</span></label>
+      <label class="range" for="exposure">Exposition du fond <output id="exposureValue"></output></label>
+      <input type="range" id="exposure" min="10" max="170" value="60">
+    </section>
+
+    <section class="group" id="observerGroup">
+      <div class="groupTitle"><h3>Lieu &amp; nuit</h3><small>depuis le sol · horizon géométrique</small></div>
+      <label class="sr" for="site2">Lieu</label>
+      <select id="site2" class="siteSelect2" aria-label="Lieu d’observation"></select>
+      <p id="siteNote" class="muted tiny"></p>
+      <div id="observerControls" hidden>
+        <label class="range" for="dayOfYear">Jour depuis le solstice d’hiver <output id="dayValue"></output></label>
+        <input type="range" id="dayOfYear" min="0" max="365" value="0" step="1">
+        <label class="range" for="hourOfNight">Heure solaire moyenne locale <output id="hourValue"></output></label>
+        <input type="range" id="hourOfNight" min="-720" max="720" value="0" step="5">
+        <p class="muted tiny">Pavé numérique — 1 / 2 lecture / pause · 4 / 5 arrière / avant · 7 / 8 plus vite / moins vite · 3 / 6 / 9 réinitialiser (arrêt à minuit, sens avant, vitesse normale) · 0 lieu suivant · , époque suivante · flèches ou glisser pour regarder · + / − zoom. En temps profond l’heure civile n’existe pas : l’horloge est le temps solaire moyen du lieu, minuit = Soleil au plus bas.</p>
+      </div>
+    </section>
+
+    <section class="group" id="sceneGroup">
+      <div class="groupTitle"><h3>Scène</h3><small>repère d’affichage</small></div>
+      <label class="sr" for="culture2">Lectures</label>
+      <select id="culture2" class="cultureSelect2" aria-label="Lectures culturelles (noms des astres)"></select>
+      <label class="check" id="ghostRow"><input type="checkbox" id="ghost" checked><span>Fantôme : forme d’aujourd’hui des figures (même repère, sans mouvements propres)</span></label>
+      <div class="radios" role="radiogroup" aria-label="Repère">
+        <label><input type="radio" name="frame" value="date" checked> Équateur de date (le pôle bouge)</label>
+        <label><input type="radio" name="frame" value="j2000"> Repère J2000 (seules les étoiles bougent)</label>
+      </div>
+      <p id="sceneNote" class="muted"></p>
+    </section>
+
+    <section class="group inspection" aria-live="polite">
+      <div class="eyebrow">OBJET SÉLECTIONNÉ · <span id="loreCulture"></span></div>
+      <p id="selName" class="selName">—</p>
+      <p id="selMeta" class="selMeta"></p>
+      <p id="selFlags" class="selFlags"></p>
+      <div id="loreBox" class="loreBox"></div>
+      <select id="altSelect" class="altSelect" aria-label="Autres lectures" hidden></select>
+      <p id="cultureNote" class="muted tiny"></p>
+    </section>
+
+    <footer>
+      <span id="footMode">SPHÈRE DE DIRECTIONS · 360°</span>
+      <small>HYG v4.1 (CC BY‑SA 4.0) · fond NASA SVS Deep Star Maps 2020 (Gaia DR2, Hipparcos‑2, Tycho‑2) · précession Vondrák 2011 · Three.js r180 · Astronomy Engine 2.1.19</small>
+      <small id="engine"></small>
+    </footer>
+  </aside>
+</main>
+
+<div id="about" class="about" role="dialog" aria-label="À propos" hidden>
+  <div class="aboutBox">
+    <p class="eyebrow">PALÉO‑ASTRO‑PHONE · NEW?</p>
+    <p>Un ciel que l’on regarde avant de le lire : les étoiles visibles à l’œil nu, telles que les catalogues les placent aujourd’hui, et telles que le calcul les déplace à 8, 17, 24 ou 36 millénaires avant le présent.</p>
+    <p>Chacun peut pointer un astre, relier des étoiles à la main, afficher des figures modernes et comparer : rien n’est attribué à une culture ancienne, et chaque chiffre renvoie à une source ou à un calcul.</p>
+    <p>Nouveau (v3.0) : l’orchestre. Chaque formation peut sonner avec le moteur Archéophone ; le son suit son lever, sa hauteur et son coucher.</p>
+    <p>Techniquement : un fichier HTML autonome, WebGL 2 ou Canvas 2D, catalogue HYG v4.1 (25 791 étoiles), précession longue durée de Vondrák et al. 2011, mouvements propres 3D, export des tracés en <code>.paleo</code>.</p>
+    <button id="aboutClose" type="button" class="small">Fermer</button>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+ "schema": [
+  "id",
+  "ra_deg",
+  "dec_deg",
+  "V",
+  "B-V",
+  "name",
+  "dist_pc",
+  "pmra_masyr_cosdec",
+  "pmdec_masyr",
+  "rv_kms",
+  "con"
+ ],
+ "source": "HYG v4.1 (astronexus, CC BY-SA 4.0), epoch & equinox J2000.0; proper motions are Hipparcos (1997) values as carried by HYG; rv provenance undocumented in HYG",
+ "input_sha256": "d9f69fd86bbf90a4e4d52b4c5c53eacfa6dfc0bfdef85bfd94f095e0bebe4ebd",
+ "count": 25791,
+ "with_dist": 24940,
+ "with_rv": 13962,
+ "selection": "V <= 7.5, Sun excluded",
+ "rounding": "ra/dec 1e-6 deg, dist 1e-4 pc, pm 0.01 mas/yr, rv 0.1 km/s"
+}
