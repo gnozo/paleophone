@@ -58,6 +58,7 @@ export default function Outils() {
       <p className="caption" style={{ maxWidth: '600px' }}>
         {fr ? 'Pages web autonomes, sans serveur ni compte. Les fichiers ne quittent pas votre machine.'
             : 'Standalone web pages, no server, no account. Files never leave your machine.'}
+        {' '}<a href="/collections/artefactum-speculativum" style={{ color: 'var(--orange)' }}>Artefactum Speculativum</a>
       </p>
       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', margin: '18px 0 28px', alignItems: 'center' }}>
         {chip(medium === null, fr ? 'tout' : 'all', () => setMedium(null))}
