@@ -13,6 +13,8 @@ export type Tool = {
   fr: string
   en: string
   avenir?: boolean
+  /** applications publiées ailleurs (ex. Bernifal pour Eidolon) */
+  applications?: { name: string; href: string; fr: string; en: string }[]
 }
 
 export const MEDIUMS: { key: Medium; fr: string; en: string }[] = [
@@ -29,7 +31,9 @@ export const OUTILS: Tool[] = [
     en: 'Colour decorrelation of an image, a video or a camera feed, played over time.' },
   { name: 'Eidolon', href: '/eidolon/', color: 'var(--gold)', date: '2026-03', mediums: ['visuel', 'scientifique'],
     fr: 'Visionneuse de relevés 3D sous lumière rasante, enchaînement de modèles.',
-    en: '3D survey viewer under raking light, model sequencing.' },
+    en: '3D survey viewer under raking light, model sequencing.',
+    applications: [{ name: 'Grotte de Bernifal', href: 'https://benjaminefrati.com/Bernifal/',
+      fr: 'première application', en: 'first application' }] },
   { name: 'Diaclase', href: '/diaclase/', color: 'var(--hot)', date: '2026-03', mediums: ['ludique', 'scientifique'],
     fr: 'Enregistrement et analyse du rythme des commandes d\'une manette de jeu.',
     en: 'Recording and rhythm analysis of gamepad inputs.' },

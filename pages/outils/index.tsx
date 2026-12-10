@@ -16,6 +16,12 @@ function Row({ t, fr }: { t: Tool; fr: boolean }) {
         </span>
       </div>
       <p style={{ fontSize: '14px', color: 'var(--gray-relu)', margin: '4px 0 0' }}>{fr ? t.fr : t.en}</p>
+      {t.applications?.map(a => (
+        <p key={a.href} style={{ fontSize: '13px', margin: '4px 0 0' }}>
+          <span className="mono-dim">{fr ? a.fr + ' : ' : a.en + ': '}</span>
+          <a href={a.href} target="_blank" rel="noopener">{a.name} ↗</a>
+        </p>
+      ))}
     </li>
   )
 }
